@@ -1,0 +1,115 @@
+/* Belles Café website. The app's bold look: cream, red, mustard, ink, big capitals. Fuel pages are dark with lime. */
+@font-face { font-family: Anton; src: url(fonts/Anton-400.ttf) format("truetype"); font-display: swap; }
+@font-face { font-family: Archivo; font-weight: 500; src: url(fonts/Archivo-500.ttf) format("truetype"); font-display: swap; }
+@font-face { font-family: Archivo; font-weight: 700; src: url(fonts/Archivo-700.ttf) format("truetype"); font-display: swap; }
+@font-face { font-family: Archivo; font-weight: 800; src: url(fonts/Archivo-800.ttf) format("truetype"); font-display: swap; }
+@font-face { font-family: "Space Grotesk"; font-weight: 600; src: url(fonts/SpaceGrotesk-600.ttf) format("truetype"); font-display: swap; }
+@font-face { font-family: "Space Grotesk"; font-weight: 700; src: url(fonts/SpaceGrotesk-700.ttf) format("truetype"); font-display: swap; }
+:root { --ink: #141414; --cream: #FFF1D6; --paper: #FFF8E8; --red: #CF1F14; --must: #FFB81C; --mute: #4A443B; --night: #0E1513; --panel: #18221F; --line: #2C3A35; --text: #F1F5EE; --dim: #A3B0AA; --lime: #C8F169; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body { margin: 0; background: var(--cream); color: var(--ink); font: 500 16px/1.45 Archivo, system-ui, sans-serif; }
+img { max-width: 100%; height: auto; display: block; }
+a { color: inherit; }
+h1, h2, .logo b, .btn, .tape, .pr, .chips a, .deals span { font-family: Anton, Impact, sans-serif; font-weight: 400; text-transform: uppercase; letter-spacing: .01em; }
+.skip { position: absolute; left: -999px; } .skip:focus { left: 8px; top: 8px; background: #fff; padding: 8px; z-index: 9; }
+main, .top, .foot { max-width: 1120px; margin: 0 auto; padding-left: 18px; padding-right: 18px; }
+
+.top { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 12px; padding-bottom: 12px; flex-wrap: wrap; }
+.logo { display: flex; align-items: center; gap: 9px; text-decoration: none; }
+.logo b { font-size: 30px; line-height: 1; display: block; } .logo i { font: 800 10px/1 Archivo; letter-spacing: .12em; font-style: normal; color: var(--red); }
+.bell { width: 30px; height: 30px; background: var(--must); border: 2.5px solid var(--ink); border-radius: 15px 15px 5px 5px; position: relative; flex: none; }
+.bell::after { content: ""; position: absolute; left: 50%; bottom: -8px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: var(--ink); }
+.top nav { display: flex; gap: 6px; flex-wrap: wrap; }
+.top nav a { font: 800 13px/1 Archivo; text-transform: uppercase; letter-spacing: .05em; text-decoration: none; padding: 10px 11px; border: 2px solid var(--ink); border-radius: 6px; background: #fff; }
+.top nav a.on, .top nav a:hover { background: var(--ink); color: var(--must); }
+
+.btn { display: inline-flex; align-items: center; gap: 8px; font-size: 20px; text-decoration: none; padding: 11px 18px; border: 2.5px solid var(--ink); border-radius: 7px; box-shadow: 4px 4px 0 var(--ink); }
+.btn.red { background: var(--red); color: #fff; } .btn.ink { background: var(--ink); color: var(--lime); box-shadow: 4px 4px 0 var(--red); }
+.btn:hover { transform: translate(-1px, -1px); }
+.db { display: inline-block; width: 30px; height: 14px; background:
+  linear-gradient(currentColor, currentColor) 50% 50% / 100% 3px no-repeat,
+  linear-gradient(currentColor, currentColor) 3px 50% / 5px 14px no-repeat, linear-gradient(currentColor, currentColor) calc(100% - 3px) 50% / 5px 14px no-repeat,
+  linear-gradient(currentColor, currentColor) 0 50% / 3px 8px no-repeat, linear-gradient(currentColor, currentColor) 100% 50% / 3px 8px no-repeat; vertical-align: middle; margin-right: 8px; }
+
+.hero { display: grid; gap: 18px; padding: 10px 0 26px; }
+.tape { display: inline-block; background: var(--ink); color: var(--must); font-size: 15px; padding: 6px 10px; margin: 0 0 12px; letter-spacing: .06em; }
+.hero h1 { font-size: clamp(54px, 15vw, 104px); line-height: .92; margin: 0 0 14px; } .hero h1 em { font-style: normal; color: var(--red); }
+.lead { font-size: 18px; color: var(--mute); max-width: 34em; margin: 0 0 18px; }
+.cta { display: flex; gap: 12px; flex-wrap: wrap; margin: 0; }
+.hero-p { display: grid; grid-template-columns: 1.4fr 1fr; grid-template-rows: 1fr 1fr; gap: 10px; }
+.hero-p img { width: 100%; height: 100%; object-fit: cover; border: 2.5px solid var(--ink); border-radius: 10px; box-shadow: 5px 5px 0 var(--ink); aspect-ratio: 4 / 3; }
+.hero-p img:first-child { grid-row: 1 / 3; aspect-ratio: auto; }
+
+.cards { display: grid; gap: 16px; padding: 8px 0 28px; }
+.card { display: block; text-decoration: none; background: #fff; border: 2.5px solid var(--ink); border-radius: 10px; box-shadow: 5px 5px 0 var(--ink); overflow: hidden; }
+.card img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-bottom: 2.5px solid var(--ink); }
+.card div { padding: 12px 14px 14px; } .card h2 { font-size: 30px; margin: 0 0 4px; line-height: 1; } .card p { margin: 0 0 8px; color: var(--mute); }
+.card span { font-weight: 800; text-decoration: underline; }
+.card.dark { background: var(--ink); color: #fff; box-shadow: 5px 5px 0 var(--red); } .card.dark h2 { color: var(--lime); } .card.dark p { color: #fff; } .card.dark span { color: var(--lime); }
+
+.deals { background: var(--must); border: 2.5px solid var(--ink); border-radius: 10px; box-shadow: 5px 5px 0 var(--ink); padding: 14px 16px; margin: 0 0 28px; }
+.deals h2 { font-size: 30px; margin: 0 0 8px; } .deals ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.deals li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 0; border-top: 2px solid var(--ink); }
+.deals li i { font: 800 11px/1 Archivo; font-style: normal; text-transform: uppercase; letter-spacing: .06em; background: var(--ink); color: var(--must); padding: 3px 6px; border-radius: 3px; margin-left: 4px; white-space: nowrap; }
+.deals span { font-size: 26px; white-space: nowrap; }
+
+.find { display: grid; gap: 18px; padding: 0 0 28px; }
+.find > div { background: var(--paper); border: 2.5px solid var(--ink); border-radius: 10px; padding: 14px 16px 18px; }
+.find h2, .appnote h2 { font-size: 30px; margin: 0 0 8px; } .addr { font-weight: 800; font-size: 19px; margin: 0 0 12px; }
+.hours { border-collapse: collapse; width: 100%; } .hours th { text-align: left; font-weight: 800; padding: 6px 12px 6px 0; vertical-align: top; white-space: nowrap; } .hours td { padding: 6px 0; }
+.note { color: var(--red); font-weight: 800; margin: 10px 0 0; }
+.appnote { background: var(--ink); color: #fff; border-radius: 10px; padding: 16px; margin: 0 0 30px; } .appnote h2 { color: var(--must); } .appnote p { margin: 0; }
+
+.phead { padding: 10px 0 6px; } .phead h1 { font-size: clamp(52px, 13vw, 88px); line-height: .95; margin: 0 0 8px; }
+.legend { color: var(--mute); font-size: 14.5px; margin: 0 0 12px; }
+.tag { display: inline-block; font: 800 10px/1 Archivo; padding: 3px 5px; border: 1.5px solid var(--ink); border-radius: 3px; margin-left: 6px; vertical-align: middle; letter-spacing: .03em; }
+.legend .tag { margin-left: 0; margin-right: 2px; }
+.t-fuel { background: var(--ink); color: var(--lime); }
+.chips { display: flex; gap: 7px; overflow-x: auto; padding: 4px 0 10px; position: sticky; top: 0; background: var(--cream); z-index: 2; -webkit-overflow-scrolling: touch; }
+.chips a { flex: none; font-size: 16px; text-decoration: none; padding: 7px 11px; border: 2px solid var(--ink); border-radius: 5px; background: #fff; }
+.sec { padding: 14px 0 10px; scroll-margin-top: 60px; } .sec h2 { font-size: 38px; line-height: 1; margin: 0 0 4px; }
+.sn { color: var(--mute); font-weight: 700; margin: 0 0 8px; font-size: 14.5px; }
+.dishes { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; }
+.dish { background: #fff; border: 2px solid var(--ink); border-radius: 8px; box-shadow: 3px 3px 0 var(--ink); padding: 10px 12px; }
+.dish .row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.dish h3 { font: 400 21px/1.1 Anton, Impact, sans-serif; text-transform: uppercase; margin: 0; }
+.dish .pr, .heroes .pr { font-size: 21px; white-space: nowrap; }
+.ds { color: var(--mute); margin: 4px 0 0; font-size: 14.5px; }
+.mc { margin: 6px 0 0; font-size: 13.5px; } .macro b { background: var(--lime); padding: 2px 5px; border-radius: 3px; font-weight: 800; } .macro.alt { margin-left: 6px; white-space: nowrap; }
+.addgrid { display: grid; gap: 14px; margin-top: 8px; } .addgrid h3 { font: 800 13px/1 Archivo; text-transform: uppercase; letter-spacing: .08em; margin: 0 0 6px; color: var(--red); }
+.addgrid ul { list-style: none; margin: 0; padding: 0; background: #fff; border: 2px solid var(--ink); border-radius: 8px; }
+.addgrid li { display: flex; justify-content: space-between; gap: 10px; padding: 7px 12px; border-top: 1.5px solid var(--ink); } .addgrid li:first-child { border-top: 0; } .addgrid b { font-weight: 800; }
+.fine { color: var(--mute); font-size: 13px; padding: 10px 0 26px; margin: 0; }
+.text p { max-width: 40em; }
+.foot { display: grid; gap: 12px; border-top: 2.5px solid var(--ink); padding-top: 16px; padding-bottom: 30px; font-size: 14px; }
+.foot a { font-weight: 800; }
+
+/* Fuel: dark, lime, numbers first */
+body.fuel { background: var(--night); color: var(--text); }
+.fuel h1, .fuel h2 { font-family: "Space Grotesk", system-ui, sans-serif; font-weight: 700; text-transform: none; letter-spacing: -.01em; }
+.fuel .phead h1 { color: var(--text); font-size: clamp(44px, 11vw, 76px); } .fuel .phead h1 .db { color: var(--lime); width: 54px; height: 24px; background-size: 100% 5px, 9px 24px, 9px 24px, 5px 14px, 5px 14px; background-position: 50% 50%, 5px 50%, calc(100% - 5px) 50%, 0 50%, 100% 50%; }
+.fuel .lead, .fuel .ds, .fuel .fine, .fuel .sn { color: var(--dim); }
+.fuel .top nav a { background: var(--panel); color: var(--text); border-color: var(--line); } .fuel .top nav a.on, .fuel .top nav a:hover { background: var(--lime); color: var(--night); }
+.fuel .logo b { color: var(--text); } .fuel .logo i { color: var(--lime); }
+.fuel .dish { background: var(--panel); border: 1px solid var(--line); box-shadow: none; border-radius: 14px; }
+.fuel .dish h3, .heroes h3 { font: 600 18px/1.2 "Space Grotesk", system-ui, sans-serif; text-transform: none; }
+.fuel .dish .pr, .heroes .pr { font: 700 18px/1 "Space Grotesk", system-ui, sans-serif; color: var(--text); margin: 0; }
+.fuel .tag { border-color: var(--lime); color: var(--lime); }
+.fuel .macro b { background: var(--lime); color: var(--night); } .fuel .macro { color: var(--dim); }
+.heroes { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 14px; }
+.heroes li { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+.heroes img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; } .heroes div { padding: 12px 14px 14px; }
+.big { font: 700 34px/1 "Space Grotesk", system-ui, sans-serif; color: var(--lime); margin: 0 0 6px; } .big span { font: 800 11px/1 Archivo; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.combo { border: 1px dashed #56692E; border-radius: 12px; padding: 12px 14px; color: var(--dim); } .combo b { color: var(--lime); } .combo span { float: right; color: var(--text); font-weight: 800; }
+.oil { font: 800 12.5px/1.3 Archivo; letter-spacing: .08em; text-transform: uppercase; color: var(--lime); margin: 6px 0 0; }
+.fuel .foot { border-color: var(--line); color: var(--dim); } .fuel .foot b { color: var(--text); }
+
+@media (min-width: 720px) {
+  .hero { grid-template-columns: 1.05fr 1fr; align-items: center; padding: 26px 0 40px; }
+  .cards { grid-template-columns: repeat(3, 1fr); } .find { grid-template-columns: 1fr 1fr; }
+  .dishes { grid-template-columns: 1fr 1fr; } .addgrid { grid-template-columns: repeat(3, 1fr); } .addgrid.one { grid-template-columns: minmax(0, 420px); }
+  .heroes { grid-template-columns: repeat(3, 1fr); } .foot { grid-template-columns: 1.2fr 1.4fr 1fr; }
+  .deals ul { grid-template-columns: 1fr 1fr; column-gap: 28px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn:hover { transform: none; } }
