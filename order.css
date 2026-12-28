@@ -44,6 +44,7 @@ dialog#dish::backdrop { background: rgba(20, 20, 20, .6); }
 .opt { display: flex; align-items: center; gap: 7px; min-height: 48px; padding: 6px 10px; border: 2px solid var(--ink); border-radius: 8px; background: #fff; font: 700 14px/1.15 Archivo; color: var(--ink); cursor: pointer; text-align: left; }
 .grp:not(.multi) .opt { flex-direction: column; justify-content: center; text-align: center; gap: 1px; }
 .opt.on { background: var(--must); box-shadow: 3px 3px 0 var(--ink); } .opt .opr { font: 400 13px/1 Anton, Impact, sans-serif; margin-left: auto; white-space: nowrap; } .grp:not(.multi) .opt .opr { margin: 0; }
+.opt .okc { font: 700 11px/1.2 ui-monospace, Menlo, monospace; opacity: .7; white-space: nowrap; } .multi .opt .okc, .opt.take .okc { margin-left: 6px; } .opt.take .okc { margin-left: auto; }
 .opt .box { flex: none; width: 20px; height: 20px; border: 2px solid var(--ink); border-radius: 4px; display: grid; place-items: center; font: 800 13px/1 Archivo; background: #fff; }
 .opt.take.off { border-style: dashed; border-color: var(--red); color: var(--red); background: #FBE9E7; } .opt.take.off .box { border-color: var(--red); }
 .fold { margin-top: 12px; border: 2px solid var(--ink); border-radius: 8px; background: var(--paper); padding: 0 12px; } .fold[open] { padding-bottom: 12px; }

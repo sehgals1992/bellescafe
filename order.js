@@ -57,7 +57,24 @@
   }
   const unit = line => byId[line.id].price + picks(line).reduce((s, p) => s + p.price, 0);
   const base = line => byId[line.id].price + picks(line).filter(p => p.g.abs).reduce((s, p) => s + p.price, 0);
-  const macro = line => { const it = byId[line.id]; if (!it.pro) return null; const ps = picks(line); return { pro: it.pro + ps.reduce((s, p) => s + p.o.pro, 0), cal: it.cal + ps.reduce((s, p) => s + p.o.cal, 0) }; };
+  // Protein and calories for the dish as it is now: every choice, take-off and add-on counted, then rounded the way the printed menu rounds
+  // (protein x 0.95 rounded down, calories to the nearest 10, a half going to the even ten). An untouched dish shows the printed figures.
+  const change = (it, oid) => { const n = M.nutr && M.nutr[it.id]; return n ? (n.opt[oid] || (M.extra && M.extra[oid]) || null) : null; };
+  const even10 = v => { const x = v / 10, f = Math.floor(x), d = x - f; return (d > 0.5 || (d === 0.5 && f % 2 === 1) ? f + 1 : f) * 10; };
+  const macro = line => {
+    const it = byId[line.id]; if (!it.pro) return null;
+    const n = M.nutr && M.nutr[it.id], ps = picks(line);
+    if (!n) return { pro: it.pro + ps.reduce((s, p) => s + p.o.pro, 0), cal: it.cal + ps.reduce((s, p) => s + p.o.cal, 0), base: true };
+    let pro = n.pro, cal = n.cal;
+    for (const id of new Set(ps.map(p => p.o.id))) { const d = change(it, id); if (d) { pro += d[0]; cal += d[1]; } }
+    const on = comes(it, line.opts);
+    for (const r of new Set(line.removed)) if (on.includes(r) && n.off[r]) { pro -= n.off[r][0]; cal -= n.off[r][1]; }
+    const out = { pro: Math.floor(Math.max(0, pro) * 0.95 + 1e-9), cal: even10(Math.max(0, cal)) };
+    out.base = out.pro === it.pro && out.cal === it.cal;
+    return out;
+  };
+  // "+60 cal", "−120 cal", or "same cal" for a change known to be nil (olive oil for the cooking oil)
+  const calTag = d => { if (!d) return ""; const c = Math.round(d[1] / 5) * 5; if (c === 0) return Math.abs(d[1]) < 0.5 && Math.abs(d[0]) < 0.05 ? "same cal" : ""; return (c > 0 ? "+" : "−") + Math.abs(c) + " cal"; };
   function details(line) {
     const it = byId[line.id], ps = picks(line), on = comes(it, line.opts);
     return [
@@ -131,7 +148,8 @@
         h("div", { class: "opts" }, g.opts.map(o => {
           const on = st.opts.includes(o.id);
           const tag = g.abs ? money(it.price + o.price) : o.price > 0 ? (on && paid[o.id] === 0 ? "no extra cost" : "+" + money(o.price)) : (g.multi && g.opts.some(x => x.price > 0) ? "no charge" : "");
-          return h("button", { type: "button", class: "opt" + (on ? " on" : ""), "aria-pressed": on ? "true" : "false", onclick: () => pick(g, o) }, g.multi ? h("span", { class: "box", "aria-hidden": "true" }, on ? "✓" : "") : null, h("span", { class: "on-name" }, o.name), tag ? h("span", { class: "opr" }, tag) : null);
+          const kcal = it.pro ? calTag(change(it, o.id)) : "";
+          return h("button", { type: "button", class: "opt" + (on ? " on" : ""), "aria-pressed": on ? "true" : "false", onclick: () => pick(g, o) }, g.multi ? h("span", { class: "box", "aria-hidden": "true" }, on ? "✓" : "") : null, h("span", { class: "on-name" }, o.name), tag ? h("span", { class: "opr" }, tag) : null, kcal ? h("span", { class: "okc" }, kcal) : null);
         })));
     }
     function draw() {
@@ -143,10 +161,10 @@
         it.desc ? h("p", { class: "ds" }, it.desc) : null,
         M.cautions && M.cautions[it.id] ? h("p", { class: "warn" }, M.cautions[it.id]) : null,
         ["Burgers", "Wraps", "Sandwiches", "Chicken parmis", "Something sweet"].includes(it.cat) && M.notes[it.cat] ? h("p", { class: "sn" }, M.notes[it.cat]) : null,
-        m ? h("p", { class: "mc" }, h("span", { class: "macro" }, h("b", {}, m.pro + "g protein"), " · " + m.cal + " cal"), h("small", {}, " For the dish as it comes: add-ons and take-offs are not counted.")) : null,
+        m ? h("p", { class: "mc" }, h("span", { class: "macro" }, h("b", {}, m.pro + "g protein"), " · " + m.cal + " cal"), h("small", {}, m.base ? " The numbers change as you choose, take off or add." : " Your version. As it comes: " + it.pro + "g protein, " + it.cal + " cal.")) : null,
         groups.filter(g => !g.addon && !g.needs).flatMap(g => [group(g, paid), ...groups.filter(d => d.needs && g.opts.some(o => o.id === d.needs)).map(d => group(d, paid))]),
         on.length ? h("details", { class: "fold", open: st.removed.length > 0 }, h("summary", {}, h("b", {}, "What's on it"), h("span", {}, on.join(", ")), h("u", {}, "Take something off")),
-          h("div", { class: "opts" }, on.map(c => { const off = st.removed.includes(c); return h("button", { type: "button", class: "opt take" + (off ? " off" : ""), "aria-pressed": off ? "true" : "false", onclick: () => { st.removed = off ? st.removed.filter(x => x !== c) : [...st.removed, c]; draw(); } }, h("span", { class: "box", "aria-hidden": "true" }, off ? "✕" : "✓"), h("span", { class: "on-name" }, off ? "No " + lower(c) : c)); }))) : null,
+          h("div", { class: "opts" }, on.map(c => { const off = st.removed.includes(c); return h("button", { type: "button", class: "opt take" + (off ? " off" : ""), "aria-pressed": off ? "true" : "false", onclick: () => { st.removed = off ? st.removed.filter(x => x !== c) : [...st.removed, c]; draw(); } }, h("span", { class: "box", "aria-hidden": "true" }, off ? "✕" : "✓"), h("span", { class: "on-name" }, off ? "No " + lower(c) : c), (() => { const n = M.nutr && M.nutr[it.id], d = n && n.off[c], t = d ? calTag([-d[0], -d[1]]) : ""; return t && t !== "same cal" ? h("span", { class: "okc" }, t) : null; })()); }))) : null,
         adds.length ? h("details", { class: "fold", open: anyAdd || st.addOpen }, h("summary", { onclick: () => { st.addOpen = true; } }, h("b", {}, "Add something"), h("span", {}, "Egg, avocado, bacon, halloumi, chicken, sauces and more"), h("u", {}, "See add-ons")), adds.map(g => group(g, paid))) : null,
         h("p", { class: "fine" }, "We handle gluten, egg, milk, peanuts, tree nuts, soy, sesame and fish. Please tell our team about allergies."));
       $("#dish-qty").textContent = st.qty;
@@ -203,29 +221,33 @@
     $("#o-pickup").setAttribute("aria-pressed", dine ? "false" : "true"); $("#o-dinein").setAttribute("aria-pressed", dine ? "true" : "false");
     $("#o-table-wrap").hidden = !dine; if (dine) $("#o-table").focus();
   }
+  let pendingId = "";      // kept until the kitchen has the order, so "try again" re-sends the same order rather than a second one
   async function send() {
     const msg = $("#o-msg"), name = $("#o-name").value.trim(), dine = $("#o-dinein").className === "on", table = ($("#o-table").value || "").replace(/\D/g, "");
     if (!name) { msg.textContent = "Please type your name, so we can call it out."; $("#o-name").focus(); return; }
     if (dine && !table) { msg.textContent = "Please type your table number."; $("#o-table").focus(); return; }
     const b = bill(), mins = Math.max(...cart.map(l => byId[l.id].mins)) + shop.busy;
     const body = { name, place: dine ? "Table " + Number(table) : "Pickup", note: $("#o-note").value.trim(), promised: Date.now() / 1000 + mins * 60, total: b.total, saved: b.saving, deals: b.hits.map(x => x.name),
+      client: pendingId || (pendingId = "w-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12)),      // this page's own id for the order: sent twice (a slow network, a second tap), it is still one docket
       lines: cart.map(l => ({ title: byId[l.id].long, qty: l.qty, station: byId[l.id].section, price: unit(l) * l.qty, details: kitchenDetails(l) })) };
     const btn = $("#o-send"); btn.disabled = true; msg.textContent = "Sending your order…";
     try {
       const r = await fetch(API + "/v1/orders", { method: "POST", headers: Object.assign({ "Content-Type": "application/json" }, TEST ? { "X-Test-Key": TEST } : {}), body: JSON.stringify(body) });
       const j = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(j.error === "closed" ? "Online ordering is not open yet." : r.status === 429 ? "Too many orders from this phone. Please try again in a few minutes." : "We couldn't send your order. Please try again.");
+      if (!r.ok) throw new Error(j.error === "closed" ? "Online ordering is not open yet." : r.status === 429 ? "A lot of orders are coming from this network right now. Please try again in a minute, or order at the counter." : "We couldn't send your order. Please try again.");
       tracking = { id: j.id, key: j.key, number: j.number, state: "new", name, place: body.place, total: b.total, mins, summary: cart.map(l => (l.qty > 1 ? l.qty + " × " : "") + byId[l.id].long) };
-      localStorage.setItem("belles.track", JSON.stringify(tracking)); cart = []; save(); renderCart(); poll(); window.scrollTo({ top: 0 });
+      localStorage.setItem("belles.track", JSON.stringify(tracking)); cart = []; pendingId = ""; save(); renderCart(); poll(); window.scrollTo({ top: 0 });
+      // a browser that can notify (not the iPhone's Safari) is asked once, here, straight after the tap that placed the order
+      try { if ("Notification" in window && Notification.permission === "default") Notification.requestPermission(); } catch (e) {}
     } catch (e) { btn.disabled = false; msg.textContent = e.message && !/fetch|network/i.test(e.message) ? e.message : "We couldn't send your order. Check your connection and try again."; }
   }
 
   // ---------- after ordering: how it is going
   function renderTrack() {
-    const t = tracking, step = t.state === "new" ? 0 : t.state === "making" ? 1 : 2, done = t.state === "collected";
+    const t = tracking, step = t.state === "new" ? 0 : t.state === "making" ? 1 : 2, gone = t.state === "cancelled", done = t.state === "collected" || gone;
     fill($("#cart"), 
       h("h2", {}, "Order " + t.number),
-      h("p", { class: "tbig" + (t.state === "ready" ? " ready" : ""), role: "status", "aria-live": "polite" }, done ? "Collected. Enjoy!" : t.state === "ready" ? (t.place === "Pickup" ? "It's ready. Come and get it." : "It's ready and on its way to " + t.place.toLowerCase() + ".") : "Thanks, " + t.name + ". We've got your order."),
+      h("p", { class: "tbig" + (t.state === "ready" ? " ready" : ""), role: "status", "aria-live": "polite" }, gone ? "Belles cancelled this order. Please ask at the counter." : done ? "Collected. Enjoy!" : t.state === "ready" ? (t.place === "Pickup" ? "It's ready. Come and get it." : "It's ready and on its way to " + t.place.toLowerCase() + ".") : "Thanks, " + t.name + ". We've got your order."),
       done ? null : h("ol", { class: "steps" }, ["Received", "Being made", "Ready"].map((s, i) => h("li", { class: i < step ? "done" : i === step ? "now" : "" }, s))),
       h("p", { class: "ds" }, t.summary.join(" + ")),
       h("p", { class: "tot" }, h("span", {}, t.place + " · pay at the counter"), h("b", {}, money(t.total))),
@@ -237,12 +259,16 @@
     clearTimeout(timer); if (!tracking) return;
     const before = tracking.state + "|" + tracking.number + "|" + !!tracking.error;
     try {
-      const r = await fetch(API + "/v1/orders/" + tracking.id + "?key=" + tracking.key);
+      const r = await fetch(API + "/v1/orders/" + tracking.id + "?key=" + tracking.key + "&v=2");
       if (r.status === 404) { tracking.error = true; } else if (r.ok) { const j = await r.json(); tracking.state = j.state; tracking.number = j.number; tracking.error = false; localStorage.setItem("belles.track", JSON.stringify(tracking)); }
     } catch (e) { tracking.error = true; }
     // only redraw when something changed, so the page does not flicker or re-announce itself every few seconds
     if (before !== tracking.state + "|" + tracking.number + "|" + !!tracking.error || !$("#cart .tbig")) renderTrack();
-    if (tracking && tracking.state !== "collected") timer = setTimeout(poll, 4000);
+    // the moment it turns ready: a notification, where the browser allows one and the page is not the one being looked at
+    if (tracking.state === "ready" && !before.startsWith("ready|")) {
+      try { if ("Notification" in window && Notification.permission === "granted" && document.hidden) new Notification("Your order's up, " + tracking.name, { body: "Order " + tracking.number + ". " + (tracking.place === "Pickup" ? "Pick it up at the counter." : "Coming to " + tracking.place.toLowerCase() + "."), icon: "icon-180.png", tag: "belles-" + tracking.id }); } catch (e) {}
+    }
+    if (tracking && tracking.state !== "collected" && tracking.state !== "cancelled") timer = setTimeout(poll, 4000);
   }
 
   // ---------- start
