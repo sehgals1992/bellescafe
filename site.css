@@ -113,3 +113,8 @@ body.fuel { background: var(--night); color: var(--text); }
   .deals ul { grid-template-columns: 1fr 1fr; column-gap: 28px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn:hover { transform: none; } }
+
+/* the pre-workout smoothie's box on the Fuel page */
+.prebox { border: 2px solid var(--lime); border-radius: 12px; padding: 12px 14px; margin: 4px 0 14px; }
+.prebox h3 { font-family: Anton, Impact, sans-serif; font-weight: 400; text-transform: uppercase; color: var(--lime); font-size: 22px; margin: 0 0 6px; line-height: 1.05; }
+.prebox p { margin: 0 0 6px; color: var(--text); } .prebox .warn { color: var(--dim); font-size: 13px; margin: 0; }

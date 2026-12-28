@@ -141,6 +141,7 @@
         it.photo ? h("img", { class: "dphoto", src: "img/dish-" + it.photo + ".jpg", alt: "" }) : null,
         h("h2", { id: "dish-title" }, it.name),
         it.desc ? h("p", { class: "ds" }, it.desc) : null,
+        M.cautions && M.cautions[it.id] ? h("p", { class: "warn" }, M.cautions[it.id]) : null,
         ["Burgers", "Wraps", "Sandwiches", "Chicken parmis", "Something sweet"].includes(it.cat) && M.notes[it.cat] ? h("p", { class: "sn" }, M.notes[it.cat]) : null,
         m ? h("p", { class: "mc" }, h("span", { class: "macro" }, h("b", {}, m.pro + "g protein"), " · " + m.cal + " cal"), h("small", {}, " For the dish as it comes: add-ons and take-offs are not counted.")) : null,
         groups.filter(g => !g.addon && !g.needs).flatMap(g => [group(g, paid), ...groups.filter(d => d.needs && g.opts.some(o => o.id === d.needs)).map(d => group(d, paid))]),
